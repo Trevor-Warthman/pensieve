@@ -50,6 +50,7 @@ interface ManifestNote {
   pinOrder?: number;
   bookmark?: boolean;
   bookmarkFolder?: string; // nested with "/"; ignored unless bookmark is true
+  favorite?: boolean;
 }
 
 /** Strip markdown syntax down to plain text for a search-index excerpt.
@@ -95,6 +96,7 @@ function buildManifest(mdFiles: string[], assetFiles: string[], absDir: string):
       const bookmark = data.bookmark === true;
       const bookmarkFolder = bookmark && typeof data["bookmark-folder"] === "string" && data["bookmark-folder"].trim()
         ? (data["bookmark-folder"] as string).trim() : undefined;
+      const favorite = data.favorite === true;
       notes.push({
         slug, title, tags,
         content: stripMarkdown(content).slice(0, 500),
@@ -102,6 +104,7 @@ function buildManifest(mdFiles: string[], assetFiles: string[], absDir: string):
         ...(pinOrder !== undefined && { pinOrder }),
         ...(bookmark && { bookmark }),
         ...(bookmarkFolder && { bookmarkFolder }),
+        ...(favorite && { favorite }),
       });
       parsed.push({ slug, content });
     } catch {

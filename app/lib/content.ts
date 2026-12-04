@@ -32,6 +32,7 @@ export interface NoteMetadata {
   pinOrder: number | null;
   bookmark: boolean;
   bookmarkFolder: string | null;
+  favorite: boolean;
   frontmatter: Record<string, unknown>;
 }
 
@@ -64,7 +65,7 @@ export interface GraphData {
 
 interface Manifest {
   version: number;
-  notes: Array<{ slug: string; title: string; tags: string[]; content?: string; pin?: boolean; pinOrder?: number; bookmark?: boolean; bookmarkFolder?: string }>;
+  notes: Array<{ slug: string; title: string; tags: string[]; content?: string; pin?: boolean; pinOrder?: number; bookmark?: boolean; bookmarkFolder?: string; favorite?: boolean }>;
   backlinks: Record<string, string[]>;
   assets?: Record<string, string>; // lowercase basename → relative path
 }
@@ -126,6 +127,7 @@ export const listNotes = cache(async (
       pinOrder: n.pinOrder ?? null,
       bookmark: n.bookmark ?? false,
       bookmarkFolder: n.bookmark ? n.bookmarkFolder ?? null : null,
+      favorite: n.favorite ?? false,
       frontmatter: {},
     }));
   }
@@ -183,11 +185,21 @@ export const listNotes = cache(async (
       pin: data.pin === true,
       pinOrder: typeof data.pinOrder === "number" ? data.pinOrder : null,
       ...bookmarkFields(data),
+      favorite: data.favorite === true,
       frontmatter: data,
     });
   }
 
   return notes;
+});
+
+/** List only published favorite notes for a lexicon. */
+export const listFavorites = cache(async (
+  s3Prefix: string,
+  publishDefault = true
+): Promise<NoteMetadata[]> => {
+  const notes = await listNotes(s3Prefix, publishDefault);
+  return notes.filter((n) => n.favorite);
 });
 
 /** Build backlinks index. Uses manifest if available (1 S3 request). */
