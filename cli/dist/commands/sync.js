@@ -104,6 +104,7 @@ function buildManifest(mdFiles, assetFiles, absDir) {
             const bookmark = data.bookmark === true;
             const bookmarkFolder = bookmark && typeof data["bookmark-folder"] === "string" && data["bookmark-folder"].trim()
                 ? data["bookmark-folder"].trim() : undefined;
+            const favorite = data.favorite === true;
             notes.push({
                 slug, title, tags,
                 content: stripMarkdown(content).slice(0, 500),
@@ -111,6 +112,7 @@ function buildManifest(mdFiles, assetFiles, absDir) {
                 ...(pinOrder !== undefined && { pinOrder }),
                 ...(bookmark && { bookmark }),
                 ...(bookmarkFolder && { bookmarkFolder }),
+                ...(favorite && { favorite }),
             });
             parsed.push({ slug, content });
         }
