@@ -310,6 +310,7 @@ export async function getNote(
     pin: data.pin === true,
     pinOrder: typeof data.pinOrder === "number" ? data.pinOrder : null,
     ...bookmarkFields(data),
+    favorite: data.favorite === true,
     frontmatter: data,
     html,
     headings,
