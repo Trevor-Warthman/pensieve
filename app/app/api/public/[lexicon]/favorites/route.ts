@@ -6,7 +6,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
-  "Cache-Control": "public, max-age=300, s-maxage=300",
+  "Cache-Control": "no-store",
 };
 
 export async function OPTIONS() {
@@ -18,7 +18,8 @@ export async function GET(
   { params }: { params: Promise<{ lexicon: string }> }
 ) {
   const { lexicon: slug } = await params;
-  const lexicon = await getLexiconBySlug(slug);
+  // This public embed is intentionally enabled only for the Recipes collection.
+  const lexicon = slug === "recipes" ? await getLexiconBySlug(slug) : null;
 
   if (!lexicon) {
     return NextResponse.json(
@@ -47,7 +48,7 @@ export async function GET(
       slug: note.slug.join("/"),
       title: note.title,
       tags: note.tags,
-      href: `https://pensieve.click/${lexicon.slug}/${note.slug.join("/")}`,
+      href: `https://pensieve.click/recipes/${note.slug.map(encodeURIComponent).join("/")}`,
     })),
   };
 
